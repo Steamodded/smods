@@ -1163,6 +1163,8 @@ function G.UIDEF.view_deck(unplayed_only)
 			localize('k_page') .. ' ' .. tostring(i) .. '/' .. tostring(math.ceil(#visible_suit / 4)))
 	end
 
+	G.GAME.selected_back.loc_name = G.GAME.selected_back:get_name()
+
 	local object = {n = G.UIT.ROOT, config = {align = "cm", colour = G.C.CLEAR}, nodes = {
 		{n = G.UIT.R, config = {align = "cm", padding = 0.05}, nodes = {}},
 		{n = G.UIT.R, config = {align = "cm"}, nodes = {
@@ -3176,4 +3178,17 @@ function create_UIBox_your_collection_decks()
 		}
 	})
     return t
+end
+
+function Back:get_name()
+    local res = {}
+    if self.effect.center.unlocked then
+        if self.effect.center.loc_vars then
+            res = self.effect.center:loc_vars({})
+        end
+
+        return localize({set = res.name_set or res.set or 'Back', key = res.name_key or res.key or self.effect.center.key, type = 'name_text', vars = res.name_vars or res.vars or {}})
+    else
+        return localize('k_locked')
+    end
 end

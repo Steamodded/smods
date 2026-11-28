@@ -322,3 +322,11 @@ pattern = "function G.UIDEF.custom_deck_tab(_suit)"
 position = "before"
 payload = "-- Function overridden by SMODS in src/ui.lua"
 match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "back.lua"
+pattern = "function Back:get_name()"
+position = "before"
+payload = "-- Function overridden by SMODS in src/overrides.lua"
+match_indent = true

@@ -82,7 +82,12 @@ SMODS.RunSelectPage = SMODS.GameObject:extend({
     end,
     selected_text = function(self, selection)
         if not selection then return end
-        return localize({set = self.type, key = selection, type = 'name_text'})
+        local res = {}
+        if G.P_CENTERS[selection] and G.P_CENTERS[selection].loc_vars then
+            res = G.P_CENTERS[selection]:loc_vars({})
+        end
+
+        return localize({set = res.name_set or res.set or self.type, key = res.name_key or res.key or selection, type = 'name_text', vars = res.name_vars or res.vars or {}})
     end,
     choose_random = function(self)
         local selection_limit = SMODS.RunSelect.Functions.get_selection_limit(self)
@@ -132,7 +137,12 @@ SMODS.RunSelectPage({
     stack_size = 10,
     preview_size = 52,
     quick_start_text = function(self, choice)
-        return localize({type = 'name_text', set = 'Back', key = choice})
+        local res = {}
+        if G.P_CENTERS[choice] and G.P_CENTERS[choice].loc_vars then
+            res = G.P_CENTERS[choice]:loc_vars({})
+        end
+
+        return localize({set = res.name_set or res.set or self.type, key = res.name_key or res.key or choice, type = 'name_text', vars = res.name_vars or res.vars or {}})
     end,
     set_default = function(self, choice)
         return G.P_CENTERS[choice] and choice or 'b_red'
@@ -165,7 +175,12 @@ SMODS.RunSelectPage({
     end,
     sprite_size = {w = 0.99, h = 0.99},
     quick_start_text = function(self, choice)
-        return localize({type = 'name_text', set = 'Stake', key = choice})
+        local res = {}
+        if G.P_STAKES[choice] and G.P_STAKES[choice].loc_vars then
+            res = G.P_STAKES[choice]:loc_vars({})
+        end
+
+        return localize({set = res.name_set or res.set or self.type, key = res.name_key or res.key or choice, type = 'name_text', vars = res.name_vars or res.vars or {}})
     end,
     set_default = function(self, choice)
         if not choice or not G.P_STAKES[choice] then return 'stake_white' else return self.is_stake_unlocked(G.P_STAKES[choice]) and choice or 'stake_white' end
