@@ -3054,13 +3054,15 @@ function SMODS.GUI.dropdown_select(args)
                     button = "toggle_dropdown_menu",
                     hover = true,
                     args_table = args,
-                    id = args.id
+                    id = args.id,
+                    align = "cm"
                 },
                 nodes = {
                     {
                         n = G.UIT.C,
                         config = {
                             minw = args.minw,
+                            minh = args.minh,
                             align = args.align or "cm",
                         },
                         nodes = {
@@ -3080,7 +3082,7 @@ function SMODS.GUI.dropdown_select(args)
                                         },
                                         colours = { args.text_colour or G.C.UI.TEXT_LIGHT },
                                         scale = args.scale,
-                                        non_recalc = type(args.minw) == "number",
+                                        non_recalc = args.no_recalc,
                                         shadow = true,
                                         silent = true,
                                     })
