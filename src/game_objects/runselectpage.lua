@@ -84,7 +84,7 @@ SMODS.RunSelectPage = SMODS.GameObject:extend({
         if not selection then return end
         local res = {}
         if G.P_CENTERS[selection] and G.P_CENTERS[selection].loc_vars then
-            res = G.P_CENTERS[selection]:loc_vars({})
+            res = G.P_CENTERS[selection]:loc_vars({}, G.P_CENTERS[selection]:create_fake_card())
         end
 
         return localize({set = res.name_set or res.set or self.type, key = res.name_key or res.key or selection, type = 'name_text', vars = res.name_vars or res.vars or {}})
