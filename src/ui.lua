@@ -633,7 +633,8 @@ function buildModDescTab(mod)
     }))
     local label = mod.name
     if (G.localization.descriptions.Mod or {})[mod.id] then
-        label = localize { type = 'name_text', set = 'Mod', key = mod.id }
+        local loc_vars = mod.description_loc_vars and mod:description_loc_vars() or {}
+        label = localize { type = 'name_text', set = loc_vars.name_set or loc_vars.set or 'Mod', key = loc_vars.name_key or loc_vars.key or mod.id, vars = loc_vars.name_vars or loc_vars.vars or {} }
     end
     return {
         label = label,
@@ -676,7 +677,7 @@ function buildModDescTab(mod)
             if (G.localization.descriptions.Mod or {})[mod.id] then
                 modNodes[#modNodes + 1] = {}
                 local loc_vars = mod.description_loc_vars and mod:description_loc_vars() or {}
-                localize { type = 'descriptions', key = loc_vars.key or mod.id, set = 'Mod', nodes = modNodes[#modNodes], vars = loc_vars.vars, scale = loc_vars.scale, text_colour = loc_vars.text_colour, shadow = loc_vars.shadow }
+                localize { type = 'descriptions', key = loc_vars.key or mod.id, set = loc_vars.set or 'Mod', nodes = modNodes[#modNodes], vars = loc_vars.vars, scale = loc_vars.scale, text_colour = loc_vars.text_colour, shadow = loc_vars.shadow }
                 modNodes[#modNodes] = desc_from_rows(modNodes[#modNodes])
                 modNodes[#modNodes].config.colour = loc_vars.background_colour or modNodes[#modNodes].config.colour
             else
@@ -1377,7 +1378,11 @@ local function createClickableModBox(modInfo, scale)
     end
     bg_col = mix_colours({0.5,0.5,0.5,0.2},col,0.5)
     local label_nodes = {}
-    local mod_name = (G.localization.descriptions.Mod or {})[modInfo.id] and localize { type = 'name_text', set = 'Mod', key = modInfo.id } or modInfo.name
+    local mod_name = modInfo.name
+    if (G.localization.descriptions.Mod or {})[modInfo.id] then 
+        local loc_vars = modInfo.description_loc_vars and modInfo:description_loc_vars() or {}
+        mod_name = localize { type = 'name_text', set = loc_vars.name_set or loc_vars.set or 'Mod', key = loc_vars.name_key or loc_vars.key or modInfo.id, vars = loc_vars.name_vars or loc_vars.vars or {} }
+    end
     table.insert(label_nodes, {
         n = G.UIT.R,
         nodes = {{
