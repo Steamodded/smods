@@ -138,7 +138,7 @@ function SMODS.RunSelect.Functions.nav_bar()
     local t = {n=G.UIT.R, config = {align = "cm", minw = 3, offset = {x=0, y=-5}, padding = 0.15}, nodes = {
         -- Previous Button
         {n = G.UIT.C, config={align='cm'}, nodes = {
-            {n=G.UIT.C, config = {id = 'previous_selection', minw = 2, minh = 0.8, maxh = 0.8, r = 0.1, hover = true, ref_value = -1, colour = G.C.CLEAR, align = "cm"}, nodes = {
+            {n=G.UIT.C, config = {id = 'previous_selection', minw = 2, minh = 0.8, maxh = 0.8, r = 0.1, hover = true, button = 'run_select_change_page', ref_value = -1, colour = G.C.CLEAR, align = "cm"}, nodes = {
                 {n=G.UIT.R, config = {align = 'cm'}, nodes = {
                     {n=G.UIT.O, config={object = DynaText({string = {{ref_table = SMODS.RunSelect.Internals, ref_value = 'previous_button_text'}}, colours = {G.C.WHITE}, shadow = true, maxw = 1.8, pop_in_rate = 0, scale = 0.4, silent = true})}}
                 }},
