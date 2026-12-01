@@ -84,7 +84,7 @@ SMODS.RunSelectPage = SMODS.GameObject:extend({
         if not selection then return end
         local res = {}
         if G.P_CENTERS[selection] and G.P_CENTERS[selection].loc_vars then
-            res = G.P_CENTERS[selection]:loc_vars({}, G.P_CENTERS[selection]:create_fake_card())
+            res = G.P_CENTERS[selection]:loc_vars({}, G.P_CENTERS[selection].create_fake_card and G.P_CENTERS[selection]:create_fake_card()) or res
         end
 
         return localize({set = res.name_set or res.set or self.type, key = res.name_key or res.key or selection, type = 'name_text', vars = res.name_vars or res.vars or {}})
@@ -139,7 +139,7 @@ SMODS.RunSelectPage({
     quick_start_text = function(self, choice)
         local res = {}
         if G.P_CENTERS[choice] and G.P_CENTERS[choice].loc_vars then
-            res = G.P_CENTERS[choice]:loc_vars({})
+            res = G.P_CENTERS[choice]:loc_vars({}, G.P_CENTERS[choice].create_fake_card and G.P_CENTERS[choice]:create_fake_card()) or res
         end
 
         return localize({set = res.name_set or res.set or self.type, key = res.name_key or res.key or choice, type = 'name_text', vars = res.name_vars or res.vars or {}})
@@ -177,7 +177,7 @@ SMODS.RunSelectPage({
     quick_start_text = function(self, choice)
         local res = {}
         if G.P_STAKES[choice] and G.P_STAKES[choice].loc_vars then
-            res = G.P_STAKES[choice]:loc_vars({})
+            res = G.P_STAKES[choice]:loc_vars({}) or res
         end
 
         return localize({set = res.name_set or res.set or self.type, key = res.name_key or res.key or choice, type = 'name_text', vars = res.name_vars or res.vars or {}})

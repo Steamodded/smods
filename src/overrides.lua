@@ -3188,7 +3188,7 @@ function Back:get_name()
     local res = {}
     if self.effect.center.unlocked then
         if self.effect.center.loc_vars then
-            res = self.effect.center:loc_vars({})
+            res = self.effect.center:loc_vars({}) or res
         end
 
         return localize({set = res.name_set or res.set or 'Back', key = res.name_key or res.key or self.effect.center.key, type = 'name_text', vars = res.name_vars or res.vars or {}})
