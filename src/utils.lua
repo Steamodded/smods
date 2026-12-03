@@ -4554,6 +4554,14 @@ function SMODS.copy_card(card, args)
         playing_card = args.playing_card or card.playing_card and G.playing_card or nil
     end
     local copy = copy_card(card, args.new_card, args.card_scale, playing_card, args.strip_edition)
+    if not args.reset_sprite_states then -- If needed, copy StateSprite state
+       for child_key, child in pairs(card.children) do
+            local new_child = copy.children[child_key]
+            if new_child and type(new_child.is) == "function" and new_child:is(StateSprite) and type(child.is) == "function" and child:is(StateSprite) then
+                new_child:set_state(child.state)
+            end
+       end 
+    end
 
     if args.new_card or args.no_add then return copy end
 
