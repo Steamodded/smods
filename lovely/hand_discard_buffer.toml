@@ -12,7 +12,10 @@ target = 'card.lua'
 match_indent = true
 pattern = '''if self.ability.name == 'Burglar' and not (context.blueprint_card or self).getting_sliced then'''
 position = 'after'
-payload = '''    G.GAME.hand_buffer = G.GAME.hand_buffer + self.ability.extra
+payload = '''
+    print(G.GAME.hand_buffer)
+    print(G.GAME.discard_buffer)
+    G.GAME.hand_buffer = G.GAME.hand_buffer + self.ability.extra
     local remove_discards = math.max(0, G.GAME.discard_buffer + G.GAME.current_round.discards_left)
     G.GAME.discard_buffer = G.GAME.discard_buffer - remove_discards
     G.E_MANAGER:add_event(Event({
@@ -30,3 +33,162 @@ match_indent = true
 pattern = '''ease_discard(-G.GAME.current_round.discards_left, nil, true)'''
 position = 'at'
 payload = '''ease_discard(-remove_discards, nil, true)'''
+
+# The Water
+[[patches]]
+[patches.pattern]
+target = 'blind.lua'
+match_indent = true
+pattern = '''        self.discards_sub = G.GAME.current_round.discards_left
+        ease_discard(-self.discards_sub)'''
+position = 'at'
+payload = '''local remove_discards = math.max(0, G.GAME.discard_buffer + G.GAME.current_round.discards_left)
+G.GAME.discard_buffer = G.GAME.discard_buffer - remove_discards
+self.discards_sub = remove_discards
+ease_discard(-self.discards_sub)
+G.E_MANAGER:add_event(Event({
+  func = function()
+    G.GAME.discard_buffer = 0
+    return true
+  end
+}))'''
+
+[[patches]]
+[patches.pattern]
+target = 'blind.lua'
+match_indent = true
+pattern = '''ease_discard(self.discards_sub)'''
+position = 'at'
+payload = '''G.GAME.discard_buffer = G.GAME.discard_buffer + self.discards_sub
+ease_discard(self.discards_sub)
+G.E_MANAGER:add_event(Event({
+  func = function()
+    G.GAME.discard_buffer = 0
+    return true
+  end
+}))'''
+
+# The Needle
+[[patches]]
+[patches.pattern]
+target = 'blind.lua'
+match_indent = true
+pattern = '''        self.hands_sub = G.GAME.round_resets.hands - 1
+        ease_hands_played(-self.hands_sub)'''
+position = 'at'
+payload = '''local remove_hands = math.max(0, G.GAME.hand_buffer + G.GAME.round_resets.hands - 1)
+G.GAME.hand_buffer = G.GAME.hand_buffer - remove_hands
+self.hands_sub = remove_hands
+ease_hands_played(-self.hands_sub)
+G.E_MANAGER:add_event(Event({
+  func = function()
+    G.GAME.hand_buffer = 0
+    return true
+  end
+}))'''
+
+[[patches]]
+[patches.pattern]
+target = 'blind.lua'
+match_indent = true
+pattern = '''ease_hands_played(self.hands_sub)'''
+position = 'at'
+payload = '''G.GAME.hand_buffer = G.GAME.hand_buffer + self.hands_sub
+ease_hands_played(self.hands_sub)
+G.E_MANAGER:add_event(Event({
+  func = function()
+    G.GAME.hand_buffer = 0
+    return true
+  end
+}))'''
+
+# Hieroglyph & Petroglyph
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+match_indent = true
+pattern = '''if center_table.name == 'Hieroglyph' then
+            G.GAME.round_resets.hands = G.GAME.round_resets.hands - center_table.extra
+            ease_hands_played(-center_table.extra)
+        end
+        if center_table.name == 'Petroglyph' then
+            G.GAME.round_resets.discards = G.GAME.round_resets.discards - center_table.extra
+            ease_discard(-center_table.extra)
+        end'''
+position = 'at'
+payload = '''if center_table.name == 'Hieroglyph' then
+    G.GAME.hand_buffer = G.GAME.hand_buffer - center_table.extra
+    G.GAME.round_resets.hands = G.GAME.round_resets.hands - center_table.extra
+    ease_hands_played(-center_table.extra)
+    G.E_MANAGER:add_event(Event({
+      func = function()
+        G.GAME.hand_buffer = 0
+        return true
+      end
+    }))
+end
+if center_table.name == 'Petroglyph' then
+    G.GAME.discard_buffer = G.GAME.discard_buffer - center_table.extra
+    G.GAME.round_resets.discards = G.GAME.round_resets.discards - center_table.extra
+    ease_discard(-center_table.extra)
+    G.E_MANAGER:add_event(Event({
+      func = function()
+        G.GAME.discard_buffer = 0
+        return true
+      end
+    }))
+end'''
+
+# Wasteful & Recyclomancy
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+match_indent = true
+pattern = '''        G.GAME.round_resets.discards = G.GAME.round_resets.discards + center_table.extra
+        ease_discard(center_table.extra)'''
+position = 'at'
+payload = '''G.GAME.discard_buffer = G.GAME.discard_buffer + center_table.extra
+G.GAME.round_resets.discards = G.GAME.round_resets.discards + center_table.extra
+ease_discard(center_table.extra)
+G.E_MANAGER:add_event(Event({
+  func = function()
+    G.GAME.discard_buffer = 0
+    return true
+  end
+}))'''
+
+# Grabber & Nacho Tong
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+match_indent = true
+pattern = '''        G.GAME.round_resets.hands = G.GAME.round_resets.hands + center_table.extra
+        ease_hands_played(center_table.extra)'''
+position = 'at'
+payload = '''G.GAME.hand_buffer = G.GAME.hand_buffer + center_table.extra
+G.GAME.round_resets.hands = G.GAME.round_resets.hands + center_table.extra
+ease_hands_played(center_table.extra)
+G.E_MANAGER:add_event(Event({
+  func = function()
+    G.GAME.hand_buffer = 0
+    return true
+  end
+}))'''
+
+# Drunkard & Merry Andy
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+match_indent = true
+pattern = '''            G.GAME.round_resets.discards = G.GAME.round_resets.discards + self.ability.d_size
+            ease_discard(self.ability.d_size)'''
+position = 'at'
+payload = '''G.GAME.discard_buffer = G.GAME.discard_buffer + self.ability.d_size
+G.GAME.round_resets.discards = G.GAME.round_resets.discards + self.ability.d_size
+ease_discard(self.ability.d_size)
+G.E_MANAGER:add_event(Event({
+  func = function()
+    G.GAME.discard_buffer = 0
+    return true
+  end
+}))'''
