@@ -4682,7 +4682,7 @@ function Card:is_suit_shade(shade, bypass_debuff)
     return false
 end
 
--- Whether a Booster allows drawing of cards.
+-- Should cards be drawn during the given Booster?
 function SMODS.should_booster_draw_hand(booster)
 	local booster = booster or {}
 	if type(booster.draw_hand) == 'function' then
