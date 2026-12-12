@@ -823,8 +823,8 @@ function Card:stop_hover()
     card_stop_hover(self)
 end
 
-function SMODS.RunSelect.Functions.grab_tooltips(set, key)
-    local info_queue = {}
+function SMODS.RunSelect.Functions.grab_tooltips(set, key, queue)
+    local info_queue = queue or {}
     local loc_target = G.localization.descriptions[set][key]
     local add_info_queue = function (part)
         if part.control and part.control.T then
@@ -857,11 +857,13 @@ end
 
 function SMODS.RunSelect.Functions.create_info_nodes(info_queue, c, row)
     if (not c.config.center.unlocked and not c.params.stake) or c.params.stake_chip_locked then return {} end
-
-    local info_queue = SMODS.RunSelect.Functions.grab_tooltips(c.config.center.set, c.config.center.key)
-    if c.config.center.loc_vars and type(c.config.center.loc_vars) == 'function' then
-        c.config.center:loc_vars(info_queue, c.config.center)
+    local proto = c:prototype()
+    local info_queue = {}
+    local res = {}
+    if proto.loc_vars and type(proto.loc_vars) == 'function' then
+        res = proto:loc_vars(info_queue, proto) or {}
     end
+    info_queue = SMODS.RunSelect.Functions.grab_tooltips(res.set or proto.set, res.key or proto.key, info_queue)
         
     local tooltips = {}
     local total_tooltips = #info_queue
