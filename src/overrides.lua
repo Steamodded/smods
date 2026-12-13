@@ -1170,19 +1170,13 @@ function G.UIDEF.view_deck(unplayed_only)
 		{n = G.UIT.R, config = {align = "cm"}, nodes = {
 			{n = G.UIT.C, config = {align = "cm", minw = 1.5, minh = 2, r = 0.1, colour = G.C.BLACK, emboss = 0.05}, nodes = {
 				{n = G.UIT.C, config = {align = "tm", padding = 0.1}, nodes = {
-					{n = G.UIT.R, config = {align = "cm", r = 0.1, colour = G.C.L_BLACK, emboss = 0.05, padding = 0.15}, nodes = {
+					{n = G.UIT.R, config = {align = "cm", r = 0.1, colour = G.C.L_BLACK, emboss = 0.05, padding = 0.1}, nodes = {
 						{n = G.UIT.R, config = {align = "cm"}, nodes = {
 							{n = G.UIT.O, config = {
 									object = DynaText({ string = G.GAME.selected_back.loc_name, colours = {G.C.WHITE}, bump = true, rotate = true, shadow = true, scale = 0.6 - string.len(G.GAME.selected_back.loc_name) * 0.01 })
 								}},
 						}},
-						{n = G.UIT.R, config = {align = "cm", r = 0.1, padding = 0.1, minw = 2.5, minh = 1.3, emboss = 0.05}, nodes = {
-							{n = G.UIT.O, config = {
-									object = UIBox {
-										definition = G.GAME.selected_back:generate_UI(nil, 0.7, 0.5, G.GAME.challenge), config = {offset = { x = 0, y = 0 } }
-									}
-								}}
-						}}
+						{n = G.UIT.R, config = {align = "cm", r = 0.1, padding = 0.1, minw = 2.5, minh = 1.3, emboss = 0.05, deck_description = true}, nodes = {}}
 					}},
 					{n = G.UIT.R, config = {align = "cm", r = 0.1, outline_colour = G.C.L_BLACK, line_emboss = 0.05, outline = 1.5}, nodes = tally_ui}
 				}},
@@ -1219,6 +1213,11 @@ function G.UIDEF.view_deck(unplayed_only)
 						colour = G.C.WHITE, scale = 0.3
 					}},}}
 			or nil,}}}}
+	local target_node = SMODS.deepfind(object, 'deck_description', 'i', true)[1]
+	for i, v in ipairs(G.GAME.selected_back:generate_UI_internals()) do
+		table.insert(target_node.objtree[#target_node.objtree-2].nodes, i+1, v)
+	end
+
 	local t = {n = G.UIT.ROOT, config = {align = "cm", minw = 3, padding = 0.1, r = 0.1, colour = G.C.CLEAR}, nodes = {
 		{n = G.UIT.O, config = {
 				id = 'suit_list',
@@ -1499,12 +1498,8 @@ G.FUNCS.your_suits_page = function(args)
 							{n = G.UIT.O, config = {
 									object = DynaText({ string = G.GAME.selected_back.loc_name, colours = {G.C.WHITE}, bump = true, rotate = true, shadow = true, scale = 0.6 - string.len(G.GAME.selected_back.loc_name) * 0.01 })
 								}},}},
-						{n = G.UIT.R, config = {align = "cm", r = 0.1, padding = 0.1, minw = 2.5, minh = 1.3, colour = G.C.WHITE, emboss = 0.05}, nodes = {
-							{n = G.UIT.O, config = {
-									object = UIBox {
-										definition = G.GAME.selected_back:generate_UI(nil, 0.7, 0.5, G.GAME.challenge), config = {offset = { x = 0, y = 0 } }
-									}
-								}}}}}},
+						{n = G.UIT.R, config = {align = "cm", r = 0.1, padding = 0.1, minw = 2.5, minh = 1.3, colour = G.C.WHITE, emboss = 0.05, deck_description = true}, nodes = {}}
+					}},
 					{n = G.UIT.R, config = {align = "cm", r = 0.1, outline_colour = G.C.L_BLACK, line_emboss = 0.05, outline = 1.5}, nodes =
 						tally_ui}}},
 				{n = G.UIT.C, config = {align = "cm"}, nodes = rank_cols},
@@ -1540,6 +1535,11 @@ G.FUNCS.your_suits_page = function(args)
 						colour = G.C.WHITE, scale = 0.3
 					}},}}
 			or nil,}}}}
+
+	local target_node = SMODS.deepfind(object, 'deck_description', 'i', true)[1]
+	for i, v in ipairs(G.GAME.selected_back:generate_UI_internals()) do
+		table.insert(target_node.objtree[#target_node.objtree-2].nodes, i+1, v)
+	end
 
 	local suit_list = G.OVERLAY_MENU:get_UIE_by_ID('suit_list')
 	if suit_list then

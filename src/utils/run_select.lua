@@ -920,18 +920,22 @@ function Card:hover()
             next(tooltips) and {n=G.UIT.C, config={align='cm', padding=0.1}, nodes = tooltips} or nil
         }}
 
-        table.insert(self.config.h_popup.nodes, (self.T.x > G.ROOM.T.w*0.4) and 2 or 1,
-            {n=G.UIT.C, config={align='cm', padding = 0.1}, nodes = {
+        local popup = {n=G.UIT.C, config={align='cm', padding = 0.1}, nodes = {
                 {n=G.UIT.C, config={align = "cm", minh = 1.5, r = 0.1, colour = G.C.L_BLACK, padding = 0.1, outline=1}, nodes={
                     {n=G.UIT.R, config={align = "cm", r = 0.1, minw = 3, maxw = 4, minh = 0.4}, nodes={
                         {n=G.UIT.O, config={object = DynaText({string = back:get_name(),maxw = 4, colours = {G.C.WHITE}, shadow = true, bump = true, scale = 0.5, pop_in = 0, silent = true})}}
                     }},
-                    {n=G.UIT.R, config={align = "cm", minh = 1.3, maxh = 3, minw = 3, maxw = 4, r = 0.1}, nodes={
-                        {n=G.UIT.O, config={object = UIBox{definition = back:generate_UI(), config = {offset = {x=0,y=0}}}}}
-                    }},
+                    
                     badges.nodes[1] and {n=G.UIT.R, config={align = "cm", r = 0.1, minw = 3, maxw = 4, minh = 0.4}, nodes={badges}},
                 }}
             }}
+
+            for i, v in ipairs(back:generate_UI_internals()) do
+                table.insert(popup.nodes[1].nodes, i+1, v)
+            end
+
+        table.insert(self.config.h_popup.nodes, (self.T.x > G.ROOM.T.w*0.4) and 2 or 1,
+            popup
         )
             
         self.config.h_popup_config = self:align_h_popup()
