@@ -2574,7 +2574,7 @@ end
 
 ---Seatch for val anywhere deep in tbl. Return a table of finds, or the first found if args.immediate is provided.
 SMODS.deepfind = function(tbl, val, mode, immediate)
-    --backwards compat (remove later probably)
+    --backwards compat
     if mode == true then
         mode = "v"
         immediate = true
@@ -2592,8 +2592,8 @@ SMODS.deepfind = function(tbl, val, mode, immediate)
 
     --while there are any elements to traverse
     while #stack > 0 do
-        --pull the top off of the stack and start traversing it (by default this will be the last element of the last traversed table found in pairs)
-        local current = table.remove(stack)
+        --pull the bottom off of the stack and start traversing it (by default this will be the first unprossesed element)
+        local current = table.remove(stack, 1)
         --the current table we wish to traverse
         local currentTbl = current.tbl
         --the current path
@@ -4542,6 +4542,14 @@ function SMODS.copy_card(card, args)
         playing_card = args.playing_card or card.playing_card and G.playing_card or nil
     end
     local copy = copy_card(card, args.new_card, args.card_scale, playing_card, args.strip_edition)
+    if not args.reset_sprite_states then -- If needed, copy StateSprite state
+       for child_key, child in pairs(card.children) do
+            local new_child = copy.children[child_key]
+            if new_child and type(new_child.is) == "function" and new_child:is(StateSprite) and type(child.is) == "function" and child:is(StateSprite) then
+                new_child:set_state(child.state)
+            end
+       end 
+    end
 
     if args.new_card or args.no_add then return copy end
 

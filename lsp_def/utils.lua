@@ -960,6 +960,7 @@ function SMODS.mod_blind_size(mod_blind_size) end
 ---@field strip_edition boolean? Strips the edition from the copy
 ---@field no_add boolean? Skips adding the card to deck
 ---@field area CardArea|table? Adds the card to this area instead of the inferred one
+---@field reset_sprite_states boolean? Whether to reset any StateSprite states of the card's children
 
 ---Copies a card
 ---@param card Card|table? Card to copy

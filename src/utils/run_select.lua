@@ -138,7 +138,7 @@ function SMODS.RunSelect.Functions.nav_bar()
     local t = {n=G.UIT.R, config = {align = "cm", minw = 3, offset = {x=0, y=-5}, padding = 0.15}, nodes = {
         -- Previous Button
         {n = G.UIT.C, config={align='cm'}, nodes = {
-            {n=G.UIT.C, config = {id = 'previous_selection', minw = 2, minh = 0.8, maxh = 0.8, r = 0.1, hover = true, ref_value = -1, colour = G.C.CLEAR, align = "cm"}, nodes = {
+            {n=G.UIT.C, config = {id = 'previous_selection', minw = 2, minh = 0.8, maxh = 0.8, r = 0.1, hover = true, button = 'run_select_change_page', func = "run_select_can_change_prev_page", ref_value = -1, colour = G.C.CLEAR, align = "cm"}, nodes = {
                 {n=G.UIT.R, config = {align = 'cm'}, nodes = {
                     {n=G.UIT.O, config={object = DynaText({string = {{ref_table = SMODS.RunSelect.Internals, ref_value = 'previous_button_text'}}, colours = {G.C.WHITE}, shadow = true, maxw = 1.8, pop_in_rate = 0, scale = 0.4, silent = true})}}
                 }},
@@ -254,6 +254,12 @@ G.FUNCS.set_button_pip_prev = function(e)
     elseif e.children.button_pip then
         e.children.button_pip:remove()
         e.children.button_pip = nil
+    end
+end
+
+G.FUNCS.run_select_can_change_prev_page = function(e)
+    if SMODS.RunSelect.Internals.current_page <= 1 then
+        e.config.button = nil
     end
 end
 
@@ -817,8 +823,8 @@ function Card:stop_hover()
     card_stop_hover(self)
 end
 
-function SMODS.RunSelect.Functions.grab_tooltips(set, key)
-    local info_queue = {}
+function SMODS.RunSelect.Functions.grab_tooltips(set, key, queue)
+    local info_queue = queue or {}
     local loc_target = G.localization.descriptions[set][key]
     local add_info_queue = function (part)
         if part.control and part.control.T then
@@ -851,11 +857,13 @@ end
 
 function SMODS.RunSelect.Functions.create_info_nodes(info_queue, c, row)
     if (not c.config.center.unlocked and not c.params.stake) or c.params.stake_chip_locked then return {} end
-
-    local info_queue = SMODS.RunSelect.Functions.grab_tooltips(c.config.center.set, c.config.center.key)
-    if c.config.center.loc_vars and type(c.config.center.loc_vars) == 'function' then
-        c.config.center:loc_vars(info_queue, c.config.center)
+    local proto = c:prototype()
+    local info_queue = {}
+    local res = {}
+    if proto.loc_vars and type(proto.loc_vars) == 'function' then
+        res = proto:loc_vars(info_queue, proto) or {}
     end
+    info_queue = SMODS.RunSelect.Functions.grab_tooltips(res.set or proto.set, res.key or proto.key, info_queue)
         
     local tooltips = {}
     local total_tooltips = #info_queue
@@ -912,18 +920,22 @@ function Card:hover()
             next(tooltips) and {n=G.UIT.C, config={align='cm', padding=0.1}, nodes = tooltips} or nil
         }}
 
-        table.insert(self.config.h_popup.nodes, (self.T.x > G.ROOM.T.w*0.4) and 2 or 1,
-            {n=G.UIT.C, config={align='cm', padding = 0.1}, nodes = {
+        local popup = {n=G.UIT.C, config={align='cm', padding = 0.1}, nodes = {
                 {n=G.UIT.C, config={align = "cm", minh = 1.5, r = 0.1, colour = G.C.L_BLACK, padding = 0.1, outline=1}, nodes={
                     {n=G.UIT.R, config={align = "cm", r = 0.1, minw = 3, maxw = 4, minh = 0.4}, nodes={
                         {n=G.UIT.O, config={object = DynaText({string = back:get_name(),maxw = 4, colours = {G.C.WHITE}, shadow = true, bump = true, scale = 0.5, pop_in = 0, silent = true})}}
                     }},
-                    {n=G.UIT.R, config={align = "cm", minh = 1.3, maxh = 3, minw = 3, maxw = 4, r = 0.1}, nodes={
-                        {n=G.UIT.O, config={object = UIBox{definition = back:generate_UI(), config = {offset = {x=0,y=0}}}}}
-                    }},
+                    
                     badges.nodes[1] and {n=G.UIT.R, config={align = "cm", r = 0.1, minw = 3, maxw = 4, minh = 0.4}, nodes={badges}},
                 }}
             }}
+
+            for i, v in ipairs(back:generate_UI_internals()) do
+                table.insert(popup.nodes[1].nodes, i+1, v)
+            end
+
+        table.insert(self.config.h_popup.nodes, (self.T.x > G.ROOM.T.w*0.4) and 2 or 1,
+            popup
         )
             
         self.config.h_popup_config = self:align_h_popup()

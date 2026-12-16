@@ -293,6 +293,7 @@ function G.FUNCS.SMODS_change_mipmap(args) end
 ---@field infotip? string Text displayed above the collections menu (e.x. Edition/Seal/Enhancement). 
 ---@field snap_back? boolean Some controller related. TODO define more specific term
 ---@field modify_card? fun(card: Card|table, center: SMODS.GameObject|table, i: number, j: number) Modifies all created cards for this collection. 
+---@field current_option? integer The page that this UI will open on. Defaults to 1.
 
 ---@param _pool table
 ---@param rows number[]
@@ -382,6 +383,8 @@ function G.FUNCS.scrollbar(e) end
 ---@field scale? number The scale of the dropdown button's text. Defaults to 0.4.
 ---@field dropdown_scale? number The scale of the text of the dropdown options. Defaults to 0.4.
 ---@field minw? number Specifies the minimum width of the box that contains the text displayed as the current option.
+---@field minh? number Specifies the minimum height of the box that contains the text displayed as the current option.
+---@field no_recalc? boolean [ADVANCED] Whether or not this dropdown select box should update the surrounding UI when an option is selected. Only mess with this as a last resort if your UI is acting funny. Default is false.
 ---@field dropdown_bg_colour? table The colour of the background of the dropdown menu. Defaults to lighten(G.C.BLACK, 0.2)
 ---@field border_colour? table The colour of the border of the dropdown menu. Defaults to lighten(G.C.JOKER_GREY, 0.5).
 ---@field dropdown_text_colour? table The colour of the text of the dropdown options. Defaults to G.C.UI.TEXT_LIGHT.

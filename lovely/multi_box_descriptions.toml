@@ -155,14 +155,16 @@ localize{type = 'descriptions', key = key_override or back_config.key, set = 'Ba
 [patches.pattern]
 target = 'back.lua'
 pattern = '''
-return
+return 
     {n=G.UIT.ROOT, config={align = "cm", minw = min_dims*5, minh = min_dims*2.5, id = self.name, colour = G.C.CLEAR}, nodes={
+        name_to_check == 'Challenge Deck' and UIBox_button({button = 'deck_view_challenge', label = {localize(challenge.id, 'challenge_names')},  minw = 2.2, minh = 1, scale = 0.6, id = challenge})
+        or desc_from_rows(loc_nodes, true, min_dims*5)
+    }}
 '''
-position = 'before'
+position = 'at'
 match_indent = true
 payload = '''
-local config = {}
-config = {minh = (min_dims*3)/(1+#(AUT.multi_box or {})), emboss = (not SMODS.config.vanilla_run_select or (G.OVERLAY_MENU or {}).smods_deck_collection) and 0.1*min_dims/0.8, r = 0.1, align = "cm", padding = 0.1, minw = min_dims*5.4}
+local config = {minh = (min_dims*3)/(1+#(AUT.multi_box or {})), emboss = (not SMODS.config.vanilla_run_select or (G.OVERLAY_MENU or {}).smods_deck_collection) and 0.1*min_dims/0.8, r = 0.1, align = "cm", padding = 0.1, minw = min_dims*5.4}
 local conf = config
 for i, v in pairs(config) do
     conf[i] = v
@@ -174,24 +176,38 @@ local nodes = {
     }}
 }
 for i, v in pairs(AUT.multi_box or {}) do
-    local conf = config
+    local conf = {}
     for i, v in pairs(config) do
         conf[i] = v
     end
     conf.colour = v.background_colour or AUT.box_colours and AUT.box_colours[i] or G.C.WHITE
-    nodes[#nodes+1] = {n=G.UIT.R, config={minh = min_dims/10, minw = min_dims*5}, nodes={
-    }}
-    nodes[#nodes+1] = {n=G.UIT.R, config=conf, nodes={
-        desc_from_rows(v, true, min_dims*5)
-    }}
+    nodes[#nodes+1] = {n=G.UIT.R, config=conf, nodes={desc_from_rows(v, true, min_dims*5)}}
 end
-if true then
-    return
-    {n=G.UIT.ROOT, config={align = "cm", minw = min_dims*5, minh = min_dims*2.5, padding = 0, id = self.name, colour = G.C.CLEAR}, nodes={
-        unpack(nodes)
-    }}
-end
+
+return nodes
+
 '''
+
+# Modify Back:generate_ui
+[[patches]]
+[patches.pattern]
+target = 'back.lua'
+match_indent = true
+position = 'after'
+pattern = '''
+function Back:generate_UI(other, ui_scale, min_dims, challenge)
+'''
+payload = '''
+    min_dims = min_dims or 0.7
+    
+    return {n=G.UIT.ROOT, config={align = "cm", minw = min_dims*5, minh = min_dims*2.5, padding = 0, id = self.name, colour = G.C.CLEAR}, nodes=
+        self:generate_UI_internals(other, ui_scale, min_dims, challenge)
+    }
+end
+
+function Back:generate_UI_internals(other, ui_scale, min_dims, challenge)
+'''
+
 
 [[patches]]
 [patches.pattern]

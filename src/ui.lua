@@ -633,7 +633,8 @@ function buildModDescTab(mod)
     }))
     local label = mod.name
     if (G.localization.descriptions.Mod or {})[mod.id] then
-        label = localize { type = 'name_text', set = 'Mod', key = mod.id }
+        local loc_vars = mod.description_loc_vars and mod:description_loc_vars() or {}
+        label = localize { type = 'name_text', set = loc_vars.name_set or loc_vars.set or 'Mod', key = loc_vars.name_key or loc_vars.key or mod.id, vars = loc_vars.name_vars or loc_vars.vars or {} }
     end
     return {
         label = label,
@@ -676,7 +677,7 @@ function buildModDescTab(mod)
             if (G.localization.descriptions.Mod or {})[mod.id] then
                 modNodes[#modNodes + 1] = {}
                 local loc_vars = mod.description_loc_vars and mod:description_loc_vars() or {}
-                localize { type = 'descriptions', key = loc_vars.key or mod.id, set = 'Mod', nodes = modNodes[#modNodes], vars = loc_vars.vars, scale = loc_vars.scale, text_colour = loc_vars.text_colour, shadow = loc_vars.shadow }
+                localize { type = 'descriptions', key = loc_vars.key or mod.id, set = loc_vars.set or 'Mod', nodes = modNodes[#modNodes], vars = loc_vars.vars, scale = loc_vars.scale, text_colour = loc_vars.text_colour, shadow = loc_vars.shadow }
                 modNodes[#modNodes] = desc_from_rows(modNodes[#modNodes])
                 modNodes[#modNodes].config.colour = loc_vars.background_colour or modNodes[#modNodes].config.colour
             else
@@ -1377,7 +1378,11 @@ local function createClickableModBox(modInfo, scale)
     end
     bg_col = mix_colours({0.5,0.5,0.5,0.2},col,0.5)
     local label_nodes = {}
-    local mod_name = (G.localization.descriptions.Mod or {})[modInfo.id] and localize { type = 'name_text', set = 'Mod', key = modInfo.id } or modInfo.name
+    local mod_name = modInfo.name
+    if (G.localization.descriptions.Mod or {})[modInfo.id] then 
+        local loc_vars = modInfo.description_loc_vars and modInfo:description_loc_vars() or {}
+        mod_name = localize { type = 'name_text', set = loc_vars.name_set or loc_vars.set or 'Mod', key = loc_vars.name_key or loc_vars.key or modInfo.id, vars = loc_vars.name_vars or loc_vars.vars or {} }
+    end
     table.insert(label_nodes, {
         n = G.UIT.R,
         nodes = {{
@@ -2461,6 +2466,7 @@ SMODS.card_collection_UIBox = function(_pool, rows, args)
 
     G.FUNCS.SMODS_card_collection_page = function(e)
         if not e or not e.cycle_config then return end
+        SMODS.LAST_SELECTED_COLLECTION_PAGE = e.cycle_config.current_option
         for j = 1, #G.your_collection do
             for i = #G.your_collection[j].cards, 1, -1 do
             local c = G.your_collection[j]:remove_card(G.your_collection[j].cards[i])
@@ -2481,7 +2487,7 @@ SMODS.card_collection_UIBox = function(_pool, rows, args)
         INIT_COLLECTION_CARD_ALERTS()
     end
 
-    G.FUNCS.SMODS_card_collection_page{ cycle_config = { current_option = 1 }}
+    G.FUNCS.SMODS_card_collection_page{ cycle_config = { current_option = args.current_option or 1 }}
 
     local t = create_UIBox_generic_options({
         colour = G.ACTIVE_MOD_UI and ((G.ACTIVE_MOD_UI.ui_config or {}).collection_colour or (G.ACTIVE_MOD_UI.ui_config or {}).colour),
@@ -2492,7 +2498,7 @@ SMODS.card_collection_UIBox = function(_pool, rows, args)
         back_func = (args and args.back_func) or G.ACTIVE_MOD_UI and "openModUI_"..G.ACTIVE_MOD_UI.id or 'your_collection', snap_back = args.snap_back, infotip = args.infotip, contents = {
           {n=G.UIT.R, config={align = "cm", r = 0.1, colour = G.C.BLACK, emboss = 0.05}, nodes=deck_tables},
           (not args.hide_single_page or cards_per_page < #pool) and {n=G.UIT.R, config={align = "cm"}, nodes={
-            create_option_cycle({options = options, w = 4.5, cycle_shoulders = true, opt_callback = 'SMODS_card_collection_page', current_option = 1, colour = G.ACTIVE_MOD_UI and (G.ACTIVE_MOD_UI.ui_config or {}).collection_option_cycle_colour or G.C.RED, no_pips = true, focus_args = {snap_to = true, nav = 'wide'}})
+            create_option_cycle({options = options, w = 4.5, cycle_shoulders = true, opt_callback = 'SMODS_card_collection_page', current_option = args.current_option or 1, colour = G.ACTIVE_MOD_UI and (G.ACTIVE_MOD_UI.ui_config or {}).collection_option_cycle_colour or G.C.RED, no_pips = true, focus_args = {snap_to = true, nav = 'wide'}})
           }} or nil,
       }})
     return t
@@ -3054,13 +3060,15 @@ function SMODS.GUI.dropdown_select(args)
                     button = "toggle_dropdown_menu",
                     hover = true,
                     args_table = args,
-                    id = args.id
+                    id = args.id,
+                    align = "cm"
                 },
                 nodes = {
                     {
                         n = G.UIT.C,
                         config = {
                             minw = args.minw,
+                            minh = args.minh,
                             align = args.align or "cm",
                         },
                         nodes = {
@@ -3080,7 +3088,7 @@ function SMODS.GUI.dropdown_select(args)
                                         },
                                         colours = { args.text_colour or G.C.UI.TEXT_LIGHT },
                                         scale = args.scale,
-                                        non_recalc = type(args.minw) == "number",
+                                        non_recalc = args.no_recalc,
                                         shadow = true,
                                         silent = true,
                                     })
