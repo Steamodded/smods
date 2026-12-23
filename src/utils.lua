@@ -4682,6 +4682,16 @@ function Card:is_suit_shade(shade, bypass_debuff)
     return false
 end
 
+-- Should cards be drawn during the given Booster?
+function SMODS.should_booster_draw_hand(booster)
+	local booster = booster or {}
+	if type(booster.draw_hand) == 'function' then
+		return booster.draw_hand(booster)
+	elseif type(booster.draw_hand) == 'boolean' then
+		return booster.draw_hand
+	end
+	return false
+end
 
 -------------------------------------------------------------------------------------------------
 ----- API IMPORT RunSelect
