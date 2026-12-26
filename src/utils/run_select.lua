@@ -97,7 +97,7 @@ function SMODS.RunSelect.Functions.create_page(key)
         previews.nodes[#previews.nodes+1] = {n = G.UIT.R, config={align = 'cm'}, nodes = {
             {n=G.UIT.C, config = {maxw = 2.5, minw = 2.5, minh = 0.6, r = 0.1, hover = true, ref_value = 1, button = 'random_type', page_key = page_def.key, colour = SMODS.RunSelect.Colours.nav_button, align = "cm", emboss = 0.1}, nodes = {
                 {n=G.UIT.R, config = {align = 'cm'}, nodes = {{n=G.UIT.T, config={text = localize('run_select_'..page_def.key .. '_random'), scale = 0.4, colour = G.C.WHITE}}}},
-                {n=G.UIT.R, config = {align = 'cm'}, nodes = {{n=G.UIT.C, config={func = 'set_button_pip', focus_args = { button = 'triggerright', set_button_pip = true, offset = {x=-0.2, y = 0.3} }}}}}            
+                {n=G.UIT.R, config = {align = 'cm'}, nodes = {{n=G.UIT.C, config={func = 'set_button_pip', focus_args = { button = 'start', set_button_pip = true, offset = {x=-0.2, y = 0.3} }}}}}            
             }}
         }}
     end
@@ -143,7 +143,7 @@ function SMODS.RunSelect.Functions.nav_bar()
                     {n=G.UIT.O, config={object = DynaText({string = {{ref_table = SMODS.RunSelect.Internals, ref_value = 'previous_button_text'}}, colours = {G.C.WHITE}, shadow = true, maxw = 1.8, pop_in_rate = 0, scale = 0.4, silent = true})}}
                 }},
                 {n=G.UIT.R, config = {align = 'cm'}, nodes = {
-                    {n=G.UIT.C, config={func = 'set_button_pip_prev', focus_args = { button = 'triggerleft', set_button_pip = true, offset = {x=-0.2, y = 0.3}}}}
+                    {n=G.UIT.C, config={func = 'set_button_pip_prev', focus_args = { button = 'back', set_button_pip = true, offset = {x=-0.2, y = 0.3}}}}
                 }}
             }}
         }},
@@ -523,13 +523,13 @@ local cycler = function(args)
     end 
 
     local cycler = {n=G.UIT.R, config = {align = 'cm', minh = args.h or nil}, nodes = {
-        SMODS.table_size(args.object_table) > args.page_size and {n=G.UIT.C, config={pass_through = args, switch_func = args.switch_func, r = 0.1, colour = args.colour, minw = args.button_w * args.scale, align = 'tm', shadow = args.shadow, direction = -1, button = args.button, hover = args.hover, minh = 0.5}, nodes = {
+        SMODS.table_size(args.object_table) > args.page_size and {n=G.UIT.C, config={pass_through = args, switch_func = args.switch_func, r = 0.1, colour = args.colour, minw = args.button_w * args.scale, align = 'tm', shadow = args.shadow, direction = -1, button = args.button, hover = args.hover, minh = 0.5, func = 'set_button_pip', focus_args = { button = 'triggerleft', set_button_pip = true, offset = {x=-0.2, y = 0.3} }}, nodes = {
             {n=G.UIT.T, config = {text = args.left, scale = args.scale, colour = args.button_colour}}
         }} or nil,
         SMODS.table_size(args.object_table) > args.page_size and {n=G.UIT.C, config = {align = 'cm', minw = args.w * args.scale}, nodes = {
             {n=G.UIT.O, config = {object = DynaText({string = {{ref_table = args.page_label, ref_value = 'text'}}, scale = args.scale, colours = {args.label_colour}, pop_in_rate = 0, silent = true})}}
         }} or nil,
-        SMODS.table_size(args.object_table) > args.page_size and {n=G.UIT.C, config={pass_through = args, switch_func = args.switch_func, r = 0.1, colour = args.colour, minw = args.button_w * args.scale, align = 'tm', shadow = args.shadow, direction = 1, button = args.button, hover = args.hover, minh = 0.5}, nodes = {
+        SMODS.table_size(args.object_table) > args.page_size and {n=G.UIT.C, config={pass_through = args, switch_func = args.switch_func, r = 0.1, colour = args.colour, minw = args.button_w * args.scale, align = 'tm', shadow = args.shadow, direction = 1, button = args.button, hover = args.hover, minh = 0.5, func = 'set_button_pip', focus_args = { button = 'triggerright', set_button_pip = true, offset = {x=-0.2, y = 0.3} }}, nodes = {
             {n=G.UIT.T, config = {text = args.right, scale = args.scale, colour = args.button_colour}}
         }} or nil,
     }}
