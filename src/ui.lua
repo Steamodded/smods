@@ -1964,7 +1964,7 @@ function create_UIBox_mods_button()
                                                 options = localize('ml_achievement_settings'),
                                                 opt_callback = 'update_achievement_settings',
                                                 current_option = SMODS.config.achievements,
-                                                cycle_shoulders = true,
+                                                cycle_shoulders = false,
                                             },
                                             {n=G.UIT.R, config = {align='cm', padding = 0.1}, nodes = {
                                                 {n=G.UIT.C, nodes = {create_toggle {
