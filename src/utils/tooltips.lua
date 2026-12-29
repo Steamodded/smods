@@ -169,15 +169,22 @@ function G.UIDEF.card_h_popup(card)
         if name_container then table.insert(name_container.objtree[#name_container.objtree-2].nodes, SMODS.create_tooltip_name(card, AUT)) else missing_section('name') end
     end
     
+    local main_box_func
     if not bypass.main and AUT.main and next(AUT.main) then
         local main_container = SMODS.deepfind(tooltip_container, 'add_main', 'i', true)[1]
         AUT.main.main_box_flag = true
-        if main_container then table.insert(main_container.objtree[#main_container.objtree-2].nodes, SMODS.create_tooltip_desc_boxes(card, {AUT.main})[1]) else missing_section('main') end
+        if main_container then
+            local main, _func = SMODS.create_tooltip_desc_boxes(card, {AUT.main})
+            main_box_func = _func
+            table.insert(main_container.objtree[#main_container.objtree-2].nodes, main[1])
+        else
+            missing_section('main')
+        end
     end
 
     if not bypass.multi_box and AUT.multi_box and next(AUT.multi_box) then
         local multi_box_container = SMODS.deepfind(tooltip_container, 'add_multibox', 'i', true)[1] or SMODS.deepfind(tooltip_container, 'add_main', 'i')[1]
-        local multi_boxes = SMODS.create_tooltip_desc_boxes(card, SMODS.get_multi_boxes(AUT.multi_box, AUT))
+        local multi_boxes = SMODS.create_tooltip_desc_boxes(card, SMODS.get_multi_boxes(AUT.multi_box, AUT), main_box_func)
         if multi_box_container then
             for j = 1, #multi_boxes do
                 table.insert(multi_box_container.objtree[#multi_box_container.objtree-2].nodes, multi_boxes[j])
@@ -267,19 +274,25 @@ function SMODS.create_tooltip_name(card, aut)
     return name_from_rows(aut.name, SMODS.is_playing_card(card) and G.C.WHITE or nil)
 end
 
-function SMODS.create_tooltip_desc_boxes(card, boxes)
+function SMODS.create_tooltip_desc_boxes(card, boxes, _func)
     local final_boxes = {}
+    local final_box
     for _, box in ipairs(boxes) do
-        table.insert(final_boxes, SMODS.create_tooltip_desc_box(card, box, box.main_box_flag and 1 or _+1))
+        if _func then
+            final_box = _func(card, box, box.main_box_flag and 1 or _+1)
+        else
+            final_box, _func = SMODS.create_tooltip_desc_box(card, box, box.main_box_flag and 1 or _+1)
+        end
+        table.insert(final_boxes, final_box)
     end
-    return final_boxes
+    return final_boxes, _func
 end
 
 function SMODS.create_tooltip_desc_box(card, box, multi_box_number)
     for _, mod in ipairs(SMODS.mod_list) do
         if mod.can_load and mod.custom_tooltip and mod.custom_tooltip.desc_box and type(mod.custom_tooltip.desc_box) == "function" then
             local res = mod.custom_tooltip.desc_box(card, box, multi_box_number)
-            if res then return res end
+            if res then return res, mod.custom_tooltip.desc_box end
         end
     end
 
