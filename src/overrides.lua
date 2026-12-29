@@ -1214,7 +1214,7 @@ function G.UIDEF.view_deck(unplayed_only)
 					}},}}
 			or nil,}}}}
 	local target_node = SMODS.deepfind(object, 'deck_description', 'i', true)[1]
-	for i, v in ipairs(G.GAME.selected_back:generate_UI_internals()) do
+	for i, v in ipairs(G.GAME.selected_back:generate_UI_internals(nil, nil, nil, G.GAME.challenge)) do
 		table.insert(target_node.objtree[#target_node.objtree-2].nodes, i+1, v)
 	end
 
@@ -1537,7 +1537,7 @@ G.FUNCS.your_suits_page = function(args)
 			or nil,}}}}
 
 	local target_node = SMODS.deepfind(object, 'deck_description', 'i', true)[1]
-	for i, v in ipairs(G.GAME.selected_back:generate_UI_internals()) do
+	for i, v in ipairs(G.GAME.selected_back:generate_UI_internals(nil, nil, nil, G.GAME.challenge)) do
 		table.insert(target_node.objtree[#target_node.objtree-2].nodes, i+1, v)
 	end
 
