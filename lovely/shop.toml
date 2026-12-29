@@ -269,3 +269,15 @@ local card = SMODS.create_card(create_flags)
 SMODS.calculate_context({modify_shop_card = true, card = card})
 '''
 match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = 'functions/UI_definitions.lua'
+pattern = '''
+if forced_tag then
+'''
+position = 'after'
+payload = '''
+SMODS.calculate_context({modify_shop_card = true, card = forced_tag})
+'''
+match_indent = true

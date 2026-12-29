@@ -429,6 +429,7 @@ function SMODS.create_shop_card(area)
         if not forced_tag then
             forced_tag = v:apply_to_run({type = 'store_joker_create', area = area})
             if forced_tag then
+                SMODS.calculate_context({modify_shop_card = true, card = forced_tag})
                 for kk, vv in ipairs(G.GAME.tags) do
                     if vv:apply_to_run({type = 'store_joker_modify', card = forced_tag}) then break end
                 end
