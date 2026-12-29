@@ -1006,3 +1006,30 @@ if not G.hand_text_area.hand_level.config.colour then
     G.hand_text_area.hand_level.config.colour = G.C.HAND_LEVELS[0]
 end
 '''
+
+## Fix screen wipe card from displaying incorrect back
+# Card:init()
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+pattern = '''
+self.playing_card = self.params.playing_card
+'''
+match_indent = true
+position = "after"
+payload = '''
+self.screen_wipe_card = self.params.screen_wipe_card
+'''
+
+# G.FUNCS.wipe_on()
+[[patches]]
+[patches.pattern]
+target = 'functions/button_callbacks.lua'
+pattern = '''
+G.screenwipecard = Card(1, 1, G.CARD_W, G.CARD_H, pseudorandom_element(G.P_CARDS), G.P_CENTERS.c_base)
+'''
+match_indent = true
+position = "at"
+payload = '''
+G.screenwipecard = Card(1, 1, G.CARD_W, G.CARD_H, pseudorandom_element(G.P_CARDS), G.P_CENTERS.c_base, { screen_wipe_card = true })
+'''
