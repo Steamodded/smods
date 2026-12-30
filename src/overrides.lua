@@ -1885,6 +1885,9 @@ function Card:set_sprites(_center, _front)
 		self.children.back.states.drag = self.states.drag
 		self.children.back.states.collide.can = false
 		self.children.back:set_role({major = self, role_type = 'Glued', draw_major = self})
+    if self.delay_center then
+      self.delay_center = _center
+    end
 		if _center.set_sprites and type(_center.set_sprites) == 'function' then
             _center:set_sprites(self, _front)
         end
@@ -2542,7 +2545,7 @@ G.FUNCS.change_collab = function(args)
     end
 
 	for k, v in pairs(G.I.CARD) do
-		if v.config and v.config.card and v.children.front and not v:should_hide_front() then
+		if v.config and v.config.card and v.children.front and not v.front_hidden then
 			v:set_sprites(nil, v.config.card)
 		end
 	end
@@ -2554,7 +2557,7 @@ G.FUNCS.change_colour_palette = function(args)
 	G.FUNCS.update_suit_colours(args.cycle_config.curr_suit, args.cycle_config.curr_skin)
 	G.FUNCS.update_collab_cards(args.cycle_config.curr_skin, args.cycle_config.curr_suit)
 	for k, v in pairs(G.I.CARD) do
-		if v.config and v.config.card and v.children.front and not v:should_hide_front() then
+		if v.config and v.config.card and v.children.front and not v.front_hidden then
 			v:set_sprites(nil, v.config.card)
 		end
 	end
@@ -2735,7 +2738,11 @@ function Card:set_ability(center, initial, delay_sprites)
 	if not initial and (G.STATE ~= G.STATES.SMODS_BOOSTER_OPENED and G.STATE ~= G.STATES.SHOP and not G.SETTINGS.paused or G.TAROT_INTERRUPT) then
 		SMODS.calculate_context({setting_ability = true, old = old_center.key, new = self.config.center_key, other_card = self, unchanged = old_center.key == self.config.center.key})
 	end
-	self.front_hidden = self:should_hide_front()
+  if self.delay_center == nil then
+    self.front_hidden = self:should_hide_front()
+	else
+    self.front_hidden = self.delay_center.replace_base_value or false
+  end
 end
 
 local add_tag_ref = add_tag

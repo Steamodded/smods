@@ -276,8 +276,18 @@ target = "card.lua"
 pattern = "self:set_sprites(center)"
 position = "after"
 payload = '''if self.ability and not initial then
-  self.delay_center = nil
-  self.front_hidden = self:should_hide_front()
+  if self.delay_center then
+    if self.config.center.key == self.delay_center.key then
+      sendDebugMessage(self.config.center.key.. " is " ..self.delay_center.key..".")
+      self.delay_center = nil
+      self.front_hidden = self:should_hide_front()
+    else
+      sendDebugMessage(self.config.center.key.. " is not " ..self.delay_center.key..".")
+      self.front_hidden = self.delay_center.replace_base_card or false
+    end
+  else
+    self.front_hidden = self:should_hide_front()
+  end
 end'''
 match_indent = true
 

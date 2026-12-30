@@ -1133,8 +1133,9 @@ end
 
 function SMODS.has_playing_card_property(card, key)
     if key == 'replace_base_card' then
+        local c_key = card.delay_center and card.delay_center.key or card.config.center.key
         -- Ignore quantum enhancements for 'replace_base_card'
-        if card.ability.set == 'Enhanced' and G.P_CENTERS[card.config.center.key][key] then
+        if card.ability.set == 'Enhanced' and G.P_CENTERS[c_key][key] then
             return true
         end
     else
@@ -3304,7 +3305,7 @@ G.FUNCS.update_blind_debuff_text = function(e)
 end
 
 function Card:should_hide_front()
-    if (self.delay_center or {}).replace_base_card then return true end
+    if self.delay_center ~= nil then return self.delay_center.replace_base_card end
     return SMODS.has_playing_card_property(self, 'replace_base_card')
 end
 
