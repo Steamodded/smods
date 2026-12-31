@@ -21,6 +21,7 @@ local catimg = NFS.getInfo(SMODS.path.."assets/cat.png") and love.graphics.newIm
 function boot_timer(_label, _next, progress)
     progress = progress or 0
     G.LOADING = G.LOADING or {
+        lines = {},
         font = love.graphics.setNewFont("resources/fonts/m6x11plus.ttf", 20),
         love.graphics.dis
     }
@@ -37,11 +38,20 @@ function boot_timer(_label, _next, progress)
     love.graphics.rectangle('line', realw / 2 - 150, realh / 2 - 15, 300, 30, 5)
     if catimg then love.graphics.draw(catimg, realw/2 - 264, realh/2 - 27, 0, 1, 1); love.graphics.rectangle('line', realw/2 - 264, realh/2 - 27, 96, 96, 5) end
     love.graphics.print("LOADING: " .. _next, realw / 2 - 150, realh / 2 + 40)
+    for i = 1, 10 do
+        local _line = G.LOADING.lines[i]
+        if not _line then break end
+        love.graphics.setColor(1, 1, 1, 0.6 * (1 - (i - 1) / 10))
+        love.graphics.print(" LOADED: " .. _line, realw / 2 - 150, realh / 2 + 40 + i * 25)
+    end
+    love.graphics.setColor(1, 1, 1, 1)
     love.graphics.pop()
     love.graphics.present()
 
     G.ARGS.bt = G.ARGS.bt or love.timer.getTime()
     G.ARGS.bt = love.timer.getTime()
+
+    table.insert(G.LOADING.lines, 1, _next)
 end
 sendInfoMessage("Steamodded v" .. SMODS.version, "SMODS")
 
