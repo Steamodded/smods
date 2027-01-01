@@ -1697,7 +1697,7 @@ Set `prefix_config.key = false` on your object instead.]]):format(obj.key), obj.
                         G.E_MANAGER:add_event(Event({
                             trigger = 'immediate',
                             func = function()
-                                if self.draw_hand == true then G.FUNCS.draw_from_deck_to_hand() end
+                                if SMODS.should_booster_draw_hand(self) then G.FUNCS.draw_from_deck_to_hand() end
 
                                 G.E_MANAGER:add_event(Event({
                                     trigger = 'after',
