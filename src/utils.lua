@@ -930,9 +930,11 @@ function SMODS.poll_enhancement(args)
     local mod = args.mod or 1
     local guaranteed = args.guaranteed or false
     local options = args.options or get_current_pool("Enhanced")
-    if args.no_replace then
+    if args.no_replace or args.no_override then
         for i, k in pairs(options) do
-            if G.P_CENTERS[k] and G.P_CENTERS[k].replace_base_card then
+            if G.P_CENTERS[k] and
+                ((args.no_replace and G.P_CENTERS[k].replace_base_card) or
+                (args.no_override and G.P_CENTERS[k].overrides_base_rank)) then
                 options[i] = 'UNAVAILABLE'
             end
         end
