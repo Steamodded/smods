@@ -1006,3 +1006,88 @@ if not G.hand_text_area.hand_level.config.colour then
     G.hand_text_area.hand_level.config.colour = G.C.HAND_LEVELS[0]
 end
 '''
+
+# Fix Node, Moveable, UIBox be inserted into lists multiple times
+# Node
+[[patches]]
+[patches.pattern]
+target = 'engine/node.lua'
+match_indent = true
+position = 'at'
+pattern = '''
+--Add this object to the appropriate instance table only if the metatable matches with NODE
+if getmetatable(self) == Node then 
+    table.insert(G.I.NODE, self)
+end
+
+--Unless node was created during a stage transition (when G.STAGE_OBJECT_INTERRUPT is true), add all nodes to their appropriate
+--stage object table so they can be easily deleted on stage transition
+if not G.STAGE_OBJECT_INTERRUPT then
+    table.insert(G.STAGE_OBJECTS[G.STAGE], self)
+end
+'''
+payload = '''
+self.ui_objects_loaded = self.ui_objects_loaded or {}
+if not self.ui_objects_loaded.NODE then
+    --Add this object to the appropriate instance table only if the metatable matches with NODE
+    if getmetatable(self) == Node then 
+        table.insert(G.I.NODE, self)
+    end
+
+    --Unless node was created during a stage transition (when G.STAGE_OBJECT_INTERRUPT is true), add all nodes to their appropriate
+    --stage object table so they can be easily deleted on stage transition
+    if not G.STAGE_OBJECT_INTERRUPT then
+        table.insert(G.STAGE_OBJECTS[G.STAGE], self)
+    end
+end
+self.ui_objects_loaded.NODE = true
+'''
+[[patches]]
+[patches.pattern]
+target = 'engine/moveable.lua'
+match_indent = true
+position = 'at'
+pattern = '''
+table.insert(G.MOVEABLES, self)
+if getmetatable(self) == Moveable then 
+    table.insert(G.I.MOVEABLE, self)
+end
+'''
+payload = '''
+self.ui_objects_loaded = self.ui_objects_loaded or {}
+if not self.ui_objects_loaded.MOVEABLE then
+    table.insert(G.MOVEABLES, self)
+    if getmetatable(self) == Moveable then 
+        table.insert(G.I.MOVEABLE, self)
+    end
+end
+self.ui_objects_loaded.MOVEABLE = true
+'''
+# UIBox
+[[patches]]
+[patches.pattern]
+target = 'engine/ui.lua'
+match_indent = true
+position = 'at'
+pattern = '''
+if getmetatable(self) == UIBox then 
+    if args.config.instance_type then 
+        table.insert(G.I[args.config.instance_type], self)
+    else
+        table.insert(G.I.UIBOX, self)
+    end
+end
+'''
+payload = '''
+self.ui_objects_loaded = self.ui_objects_loaded or {}
+if not self.ui_objects_loaded.UIBOX then
+    if getmetatable(self) == UIBox then 
+        if args.config.instance_type then 
+            table.insert(G.I[args.config.instance_type], self)
+        else
+            table.insert(G.I.UIBOX, self)
+        end
+    end
+end
+self.ui_objects_loaded.UIBOX = true
+'''
