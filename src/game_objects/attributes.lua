@@ -780,7 +780,7 @@ SMODS.Attribute({
 SMODS.Attribute({
     key = 'on_sell',
     keys = {
-        'j_luchador', 'j_diet_cola', 'j_campfire', 'j_invisible',
+        'j_luchador', 'j_diet_cola', 'j_invisible',
 
         'bl_final_leaf'
     }
